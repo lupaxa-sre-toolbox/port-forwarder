@@ -106,9 +106,7 @@ class PortForwarder:
         self.connect_timeout = connect_timeout
         self.max_connections = max_connections
         self.idle_timeout = idle_timeout
-        self._allow: list[ipaddress.IPv4Network | ipaddress.IPv6Network] = (
-            parse_allow(list(allow)) if allow else []
-        )
+        self._allow: list[ipaddress.IPv4Network | ipaddress.IPv6Network] = parse_allow(list(allow)) if allow else []
         self.server_socket: socket.socket | None = None
         self._bound_port: int | None = None
         self._stop = threading.Event()
@@ -123,12 +121,7 @@ class PortForwarder:
         """Return this forwarder for ``with`` blocks."""
         return self
 
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc: BaseException | None,
-        traceback: TracebackType | None,
-    ) -> None:
+    def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, traceback: TracebackType | None) -> None:
         """Stop accepting and close in-flight sockets."""
         self.stop()
 
@@ -159,21 +152,11 @@ class PortForwarder:
     def start(self, on_ready: Callable[[], None] | None = None) -> None:
         """Bind, listen, and accept clients until :meth:`stop` is called."""
         self._stop.clear()
-        server = socket.create_server(
-            (self.bind_host, self.local_port),
-            family=_listen_family(self.bind_host),
-            backlog=self.backlog,
-        )
+        server = socket.create_server((self.bind_host, self.local_port), family=_listen_family(self.bind_host), backlog=self.backlog)
         server.settimeout(_ACCEPT_TIMEOUT)
         self.server_socket = server
         self._bound_port = int(server.getsockname()[1])
-        LOGGER.info(
-            "Listening on %s:%s and forwarding to %s:%s",
-            self.bind_host,
-            self._bound_port,
-            self.remote_host,
-            self.remote_port,
-        )
+        LOGGER.info("Listening on %s:%s and forwarding to %s:%s", self.bind_host, self._bound_port, self.remote_host, self.remote_port)
         if on_ready is not None:
             on_ready()
 
@@ -193,18 +176,11 @@ class PortForwarder:
                     client_socket.close()
                     continue
                 if not self._try_begin_session():
-                    LOGGER.warning(
-                        "Rejected connection from %s: max connections reached",
-                        client_address[0],
-                    )
+                    LOGGER.warning("Rejected connection from %s: max connections reached", client_address[0])
                     client_socket.close()
                     continue
                 LOGGER.info("Connection from %s", client_address)
-                worker = threading.Thread(
-                    target=self.handle_connection,
-                    args=(client_socket,),
-                    daemon=True,
-                )
+                worker = threading.Thread(target=self.handle_connection, args=(client_socket,), daemon=True)
                 with self._sessions_lock:
                     self._sessions.append(worker)
                 worker.start()
@@ -233,10 +209,7 @@ class PortForwarder:
             self._register_socket(client_socket)
             _set_tcp_nodelay(client_socket)
             try:
-                remote_socket = socket.create_connection(
-                    (self.remote_host, self.remote_port),
-                    timeout=self.connect_timeout,
-                )
+                remote_socket = socket.create_connection((self.remote_host, self.remote_port), timeout=self.connect_timeout)
             except OSError:
                 LOGGER.exception("Error connecting to remote host")
                 self._close_socket(client_socket)
@@ -253,12 +226,7 @@ class PortForwarder:
         finally:
             self._end_session()
 
-    def forward(
-        self,
-        source: socket.socket,
-        destination: socket.socket,
-        activity: _Activity | None = None,
-    ) -> None:
+    def forward(self, source: socket.socket, destination: socket.socket, activity: _Activity | None = None) -> None:
         """Copy bytes from ``source`` to ``destination`` until the stream ends."""
         idle = self.idle_timeout
         if idle is not None:
@@ -291,16 +259,8 @@ class PortForwarder:
 
     def _relay(self, left: socket.socket, right: socket.socket) -> None:
         activity = _Activity()
-        outgoing = threading.Thread(
-            target=self.forward,
-            args=(left, right, activity),
-            daemon=True,
-        )
-        incoming = threading.Thread(
-            target=self.forward,
-            args=(right, left, activity),
-            daemon=True,
-        )
+        outgoing = threading.Thread(target=self.forward, args=(left, right, activity), daemon=True)
+        incoming = threading.Thread(target=self.forward, args=(right, left, activity), daemon=True)
         outgoing.start()
         incoming.start()
         outgoing.join()

@@ -41,9 +41,7 @@ def test_parser_bind_override() -> None:
 
 
 def test_parser_timeout_and_verbose() -> None:
-    args = build_parser().parse_args(
-        ["8080", "db.internal", "5432", "--timeout", "2.5", "--verbose"],
-    )
+    args = build_parser().parse_args(["8080", "db.internal", "5432", "--timeout", "2.5", "--verbose"])
     assert args.connect_timeout == 2.5
     assert args.verbose is True
 
@@ -92,7 +90,7 @@ def test_parser_mappings_and_limits() -> None:
             "127.0.0.1",
             "--idle-timeout",
             "30",
-        ],
+        ]
     )
     assert args.targets == ["8080:host:80", "5432:db:5432"]
     assert args.max_connections == 4

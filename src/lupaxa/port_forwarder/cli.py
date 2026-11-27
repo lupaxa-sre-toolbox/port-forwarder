@@ -56,21 +56,9 @@ def install_signal_handlers(on_stop: Callable[[], None]) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     """Build the ``port-forwarder`` argument parser."""
-    parser = argparse.ArgumentParser(
-        description="Forward local TCP traffic to a remote host and port.",
-    )
-    parser.add_argument(
-        "targets",
-        nargs="+",
-        metavar="TARGET",
-        help="LOCAL HOST REMOTE, or one or more LOCAL:HOST:REMOTE mappings",
-    )
-    parser.add_argument(
-        "--bind",
-        default="127.0.0.1",
-        metavar="HOST",
-        help="Local address to bind (default: 127.0.0.1)",
-    )
+    parser = argparse.ArgumentParser(description="Forward local TCP traffic to a remote host and port.")
+    parser.add_argument("targets", nargs="+", metavar="TARGET", help="LOCAL HOST REMOTE, or one or more LOCAL:HOST:REMOTE mappings")
+    parser.add_argument("--bind", default="127.0.0.1", metavar="HOST", help="Local address to bind (default: 127.0.0.1)")
     parser.add_argument(
         "--timeout",
         dest="connect_timeout",
@@ -79,42 +67,12 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="SECONDS",
         help=f"Remote connect timeout in seconds (default: {DEFAULT_CONNECT_TIMEOUT:g})",
     )
-    parser.add_argument(
-        "--max-connections",
-        dest="max_connections",
-        type=_positive_int,
-        default=None,
-        metavar="N",
-        help="Maximum concurrent sessions per listener (default: unlimited)",
-    )
-    parser.add_argument(
-        "--allow",
-        action="append",
-        default=[],
-        metavar="IP|CIDR",
-        help="Allow connections from this address or CIDR (repeatable)",
-    )
-    parser.add_argument(
-        "--idle-timeout",
-        dest="idle_timeout",
-        type=_positive_timeout,
-        default=None,
-        metavar="SECONDS",
-        help="Close a session after this many idle seconds (default: off)",
-    )
+    parser.add_argument("--max-connections", dest="max_connections", type=_positive_int, default=None, metavar="N", help="Maximum concurrent sessions per listener (default: unlimited)")
+    parser.add_argument("--allow", action="append", default=[], metavar="IP|CIDR", help="Allow connections from this address or CIDR (repeatable)")
+    parser.add_argument("--idle-timeout", dest="idle_timeout", type=_positive_timeout, default=None, metavar="SECONDS", help="Close a session after this many idle seconds (default: off)")
     verbosity = parser.add_mutually_exclusive_group()
-    verbosity.add_argument(
-        "--verbose",
-        "-v",
-        action="store_true",
-        help="Log debug detail",
-    )
-    verbosity.add_argument(
-        "--quiet",
-        "-q",
-        action="store_true",
-        help="Log warnings and errors only",
-    )
+    verbosity.add_argument("--verbose", "-v", action="store_true", help="Log debug detail")
+    verbosity.add_argument("--quiet", "-q", action="store_true", help="Log warnings and errors only")
     parser.add_argument("--version", action="version", version=get_version())
     return parser
 

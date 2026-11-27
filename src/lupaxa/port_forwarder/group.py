@@ -35,12 +35,7 @@ class PortForwarderGroup:
         """Return this group for ``with`` blocks."""
         return self
 
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc: BaseException | None,
-        traceback: TracebackType | None,
-    ) -> None:
+    def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, traceback: TracebackType | None) -> None:
         """Stop every forwarder."""
         self.stop()
 
@@ -55,10 +50,7 @@ class PortForwarderGroup:
             self.forwarders[0].start()
             return
 
-        workers = [
-            threading.Thread(target=self._run, args=(forwarder,), daemon=True)
-            for forwarder in self.forwarders
-        ]
+        workers = [threading.Thread(target=self._run, args=(forwarder,), daemon=True) for forwarder in self.forwarders]
         for worker in workers:
             worker.start()
         for worker in workers:

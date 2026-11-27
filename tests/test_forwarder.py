@@ -30,12 +30,7 @@ def _serve_once(host: str, port: int, payload: bytes, started: threading.Event) 
     server.close()
 
 
-def _serve_until_eof_then_reply(
-    host: str,
-    port: int,
-    payload: bytes,
-    started: threading.Event,
-) -> None:
+def _serve_until_eof_then_reply(host: str, port: int, payload: bytes, started: threading.Event) -> None:
     server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     server.bind((host, port))
@@ -70,11 +65,7 @@ def _recv_until_close(sock: socket.socket, timeout: float = 2.0) -> bytes:
 
 def _start_forwarder(forwarder: PortForwarder) -> threading.Thread:
     ready = threading.Event()
-    worker = threading.Thread(
-        target=forwarder.start,
-        kwargs={"on_ready": ready.set},
-        daemon=True,
-    )
+    worker = threading.Thread(target=forwarder.start, kwargs={"on_ready": ready.set}, daemon=True)
     worker.start()
     assert ready.wait(timeout=2)
     return worker
@@ -96,11 +87,7 @@ def test_bound_port_before_start_raises() -> None:
 def test_forwards_bytes_to_local_echo() -> None:
     remote_port = _closed_port()
     remote_ready = threading.Event()
-    remote = threading.Thread(
-        target=_serve_once,
-        args=("127.0.0.1", remote_port, b"ack:", remote_ready),
-        daemon=True,
-    )
+    remote = threading.Thread(target=_serve_once, args=("127.0.0.1", remote_port, b"ack:", remote_ready), daemon=True)
     remote.start()
     assert remote_ready.wait(timeout=2)
 
@@ -121,11 +108,7 @@ def test_forwards_bytes_to_local_echo() -> None:
 def test_half_close_still_receives_reply() -> None:
     remote_port = _closed_port()
     remote_ready = threading.Event()
-    remote = threading.Thread(
-        target=_serve_until_eof_then_reply,
-        args=("127.0.0.1", remote_port, b"ack:", remote_ready),
-        daemon=True,
-    )
+    remote = threading.Thread(target=_serve_until_eof_then_reply, args=("127.0.0.1", remote_port, b"ack:", remote_ready), daemon=True)
     remote.start()
     assert remote_ready.wait(timeout=2)
 
@@ -182,12 +165,7 @@ def test_context_manager_stop_closes_listener() -> None:
         socket.create_connection(("127.0.0.1", bound), timeout=0.5)
 
 
-def _hold_one_connection(
-    host: str,
-    port: int,
-    started: threading.Event,
-    release: threading.Event,
-) -> None:
+def _hold_one_connection(host: str, port: int, started: threading.Event, release: threading.Event) -> None:
     server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     server.bind((host, port))
@@ -203,11 +181,7 @@ def test_max_connections_rejects_extra_client() -> None:
     remote_port = _closed_port()
     remote_ready = threading.Event()
     release = threading.Event()
-    remote = threading.Thread(
-        target=_hold_one_connection,
-        args=("127.0.0.1", remote_port, remote_ready, release),
-        daemon=True,
-    )
+    remote = threading.Thread(target=_hold_one_connection, args=("127.0.0.1", remote_port, remote_ready, release), daemon=True)
     remote.start()
     assert remote_ready.wait(timeout=2)
 
@@ -242,11 +216,7 @@ def test_allowlist_rejects_non_matching_client() -> None:
 def test_allowlist_accepts_matching_client() -> None:
     remote_port = _closed_port()
     remote_ready = threading.Event()
-    remote = threading.Thread(
-        target=_serve_once,
-        args=("127.0.0.1", remote_port, b"ack:", remote_ready),
-        daemon=True,
-    )
+    remote = threading.Thread(target=_serve_once, args=("127.0.0.1", remote_port, b"ack:", remote_ready), daemon=True)
     remote.start()
     assert remote_ready.wait(timeout=2)
 
@@ -267,11 +237,7 @@ def test_idle_timeout_closes_quiet_session() -> None:
     remote_port = _closed_port()
     remote_ready = threading.Event()
     release = threading.Event()
-    remote = threading.Thread(
-        target=_hold_one_connection,
-        args=("127.0.0.1", remote_port, remote_ready, release),
-        daemon=True,
-    )
+    remote = threading.Thread(target=_hold_one_connection, args=("127.0.0.1", remote_port, remote_ready, release), daemon=True)
     remote.start()
     assert remote_ready.wait(timeout=2)
 
@@ -291,11 +257,7 @@ def test_idle_timeout_closes_quiet_session() -> None:
 def test_finished_sessions_are_pruned() -> None:
     remote_port = _closed_port()
     remote_ready = threading.Event()
-    remote = threading.Thread(
-        target=_serve_once,
-        args=("127.0.0.1", remote_port, b"ack:", remote_ready),
-        daemon=True,
-    )
+    remote = threading.Thread(target=_serve_once, args=("127.0.0.1", remote_port, b"ack:", remote_ready), daemon=True)
     remote.start()
     assert remote_ready.wait(timeout=2)
 

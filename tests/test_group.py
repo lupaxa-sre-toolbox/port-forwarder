@@ -19,11 +19,7 @@ def _closed_port() -> int:
 
 def _start_forwarder(forwarder: PortForwarder) -> threading.Thread:
     ready = threading.Event()
-    worker = threading.Thread(
-        target=forwarder.start,
-        kwargs={"on_ready": ready.set},
-        daemon=True,
-    )
+    worker = threading.Thread(target=forwarder.start, kwargs={"on_ready": ready.set}, daemon=True)
     worker.start()
     assert ready.wait(timeout=2)
     return worker

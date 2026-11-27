@@ -35,11 +35,7 @@ def parse_mapping(value: str) -> Mapping:
     """Parse ``LOCAL:HOST:REMOTE`` or ``LOCAL:[IPv6]:REMOTE``."""
     match = _BRACKETED.fullmatch(value)
     if match is not None:
-        return Mapping(
-            _tcp_port(match.group(1)),
-            match.group(2),
-            _tcp_port(match.group(3)),
-        )
+        return Mapping(_tcp_port(match.group(1)), match.group(2), _tcp_port(match.group(3)))
     parts = value.rsplit(":", 2)
     if len(parts) != 3 or not parts[1]:
         raise ValueError("mapping must be LOCAL:HOST:REMOTE or LOCAL:[IPv6]:REMOTE")
@@ -71,10 +67,7 @@ def parse_allow(values: list[str]) -> list[ipaddress.IPv4Network | ipaddress.IPv
     return networks
 
 
-def address_allowed(
-    host: str,
-    networks: Sequence[ipaddress.IPv4Network | ipaddress.IPv6Network],
-) -> bool:
+def address_allowed(host: str, networks: Sequence[ipaddress.IPv4Network | ipaddress.IPv6Network]) -> bool:
     """Return whether ``host`` is in any allowlist network.
 
     IPv4-mapped IPv6 addresses are compared as IPv4.

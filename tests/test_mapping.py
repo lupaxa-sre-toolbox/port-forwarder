@@ -6,13 +6,7 @@ import ipaddress
 
 import pytest
 
-from lupaxa.port_forwarder import (
-    Mapping,
-    address_allowed,
-    parse_allow,
-    parse_mapping,
-    parse_targets,
-)
+from lupaxa.port_forwarder import Mapping, address_allowed, parse_allow, parse_mapping, parse_targets
 
 
 def test_parse_mapping_host() -> None:
